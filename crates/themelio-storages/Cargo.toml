@@ -1,0 +1,39 @@
+[package]
+name = "themelio-storages"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio runtime-tier storage: the async, byte-keyed CRUDP Backend trait plus feature-gated backends — an in-memory BTreeMap (default) and a durable PostgreSQL (sqlx) backend with encryption-at-rest and subject erasure. Executor-agnostic."
+
+[dependencies]
+# For `OriginSnapshot` (tombstones, ADR 0009), the `Clock` port, and the
+# compliance taxonomy (`RetentionPolicy`, `DataSubjectId`) the traits use. The
+# base `Backend` trait is compliance-free; these are for erasure/retention.
+themelio-foundation = { workspace = true, features = ["compliance"] }
+# Minimal sqlx: tokio runtime + postgres driver, NO TLS feature (TLS pulls
+# `ring`, whose OpenSSL license is off the deny allow-list — TLS is the
+# consuming app's feature). Runtime query API only (no compile-time `query!`
+# macros), so the crate compiles with no database (ADR 0015).
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres"], optional = true }
+# AEAD encryption-at-rest (ADR 0016). XChaCha20Poly1305 (24-byte random nonce);
+# `getrandom` draws the nonce. RustCrypto crates are MIT/Apache — deny-clean.
+chacha20poly1305 = { version = "0.10", optional = true }
+getrandom = { version = "0.2", optional = true }
+
+[features]
+default = ["memory"]
+memory = []
+postgres = ["dep:sqlx", "dep:chacha20poly1305", "dep:getrandom"]
+
+[dev-dependencies]
+# Executor for the async tests (postgres integration tests are env-gated).
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+# Property-based CRUDP invariants (dev-only — not in the normal dep tree).
+proptest = "1"
+
+[lints]
+workspace = true

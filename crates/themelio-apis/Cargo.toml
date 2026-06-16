@@ -1,0 +1,37 @@
+[package]
+name = "themelio-apis"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio API adapters: typed dispatch surfaces that expose a Themelio Runtime over a protocol (HTTP/JSON via axum, behind the `axum` feature) — no axum/hyper/tower types leak into any other crate's API."
+
+[dependencies]
+themelio-runtime = { workspace = true, features = ["tracing"] }
+themelio-foundation = { workspace = true }
+# axum is the owned adapter idiom (ADR 0018). Minimal features: `json` for the
+# JSON response; NO TLS feature (TLS pulls `ring`/OpenSSL, off the deny
+# allow-list) and NO `tokio` feature (the consumer serves the Router).
+axum = { version = "0.8", default-features = false, features = ["json"], optional = true }
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+# Fresh correlation id when an inbound traceparent is absent (the kit's
+# concrete-RNG pattern, like the runtime's MFA module).
+getrandom = { version = "0.2", optional = true }
+
+[features]
+default = []
+axum = ["dep:axum", "dep:serde", "dep:serde_json", "dep:getrandom"]
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+# `ServiceExt::oneshot` drives the Router in-process (no socket).
+tower = { version = "0.5", features = ["util"] }
+# The tests build a Config audit sink via the runtime's Blake3 file logger.
+themelio-runtime = { workspace = true, features = ["tracing", "audit"] }
+
+[lints]
+workspace = true

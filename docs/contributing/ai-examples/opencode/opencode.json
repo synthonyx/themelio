@@ -1,0 +1,26 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["AGENTS.md", "docs/architecture.md"],
+  "agent": {
+    "layering-reviewer": {
+      "description": "Enforces the two-tier architectural law: spine stays no_std/synchronous/dependency-free/forbid(unsafe); no runtime-tier or adapter-idiom leakage; dependencies point inward only.",
+      "mode": "subagent",
+      "prompt": "Review the change against Themelio's architectural law (see AGENTS.md). For every spine crate touched, verify no_std (no `use std::`; core/alloc only; core::error::Error), no async/futures/tokio, no dependency on a runtime-tier crate, forbid(unsafe_code), and no framework-named types. Run the adapter-idiom canary over crates/themelio*/src/ and report any hit outside the owning adapter crate. Report CRITICAL/WARNING/SUGGESTION with file:line; read-only."
+    },
+    "rust-safety-reviewer": {
+      "description": "Catches bare integer arithmetic (safe-math), unguarded unsafe, panics in policy paths, std::error::Error in the spine, and direct clock/RNG/hash access that should go through a port.",
+      "mode": "subagent",
+      "prompt": "Review the Rust against Themelio's safety conventions (AGENTS.md): no bare `+ - * /` on integers (use checked_/saturating_/wrapping_); unsafe only with a // SAFETY: invariant and never in the spine; no panics in policy paths; typed errors; time/RNG/hashing via their ports. Report findings with file:line; read-only."
+    },
+    "compliance-mapper": {
+      "description": "Keeps docs/compliance.md (the regulatory matrix) in sync: every referenced test exists, every compliance test is referenced, unconfirmed mappings stay [assumed] with a review-register entry.",
+      "mode": "subagent",
+      "prompt": "Verify docs/compliance.md against the code and tests: run `cargo test -p themelio-compliance-matrix-test`; confirm the Layer column; ensure new/unconfirmed mappings are marked [assumed] with a docs/review-register.md entry. Report PASS/FAIL with specifics; read-only."
+    },
+    "api-stability-reviewer": {
+      "description": "Reviews public-API changes for semver impact, strictest on the spine (external consumers, including the EOS kernel, pin it).",
+      "mode": "subagent",
+      "prompt": "Assess every changed `pub` item / trait / Config associated type for breaking-vs-non-breaking semver impact, distinguishing accidental from intended surface. Be strict about the spine. Advisory; read-only."
+    }
+  }
+}

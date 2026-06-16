@@ -1,0 +1,37 @@
+[package]
+name = "themelio-runtime"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio runtime-tier dispatch: the Module + DispatchAsync seam realization, Context (wired ports), RuntimeBuilder/Runtime composition, and Hooks. Executor-agnostic (no async-runtime dependency)."
+
+[dependencies]
+themelio-foundation = { workspace = true }
+blake3 = { version = "1", optional = true }
+libc = { version = "0.2", optional = true }
+argon2 = { version = "0.5", features = ["std"], optional = true }
+subtle = { version = "2", optional = true }
+getrandom = { version = "0.2", optional = true }
+tokio = { version = "1", default-features = false, features = ["rt"], optional = true }
+
+[features]
+default = []
+audit = ["dep:blake3"]
+clock = ["dep:libc"]
+password = ["dep:argon2"]
+mfa = ["dep:subtle", "dep:getrandom", "audit"]
+auth = ["password", "mfa"]
+tracing = []
+tracing-tokio = ["tracing", "dep:tokio"]
+
+[dev-dependencies]
+proptest = "1"
+# the audit DORA test uses foundation's compliance taxonomy (ReportingDeadline, Severity)
+themelio-foundation = { workspace = true, features = ["compliance"] }
+
+[lints]
+workspace = true

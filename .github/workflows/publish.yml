@@ -1,0 +1,123 @@
+# Publish to crates.io on a release tag (ADR 0024).
+#
+# Runs ONLY on GitHub (Gitea ignores .github/). The Gitea mirror job force-pushes
+# a clean snapshot + the tag to GitHub; the tag arriving here triggers this
+# workflow, which publishes every member crate in dependency order using a
+# crates.io API token stored as the GitHub Actions secret CARGO_REGISTRY_TOKEN.
+#
+# Human prerequisite (one-time, on GitHub): Settings -> Secrets and variables ->
+# Actions -> add CARGO_REGISTRY_TOKEN = a crates.io API token with publish-new +
+# publish-update scope. See docs/release-process.md. (OIDC trusted publishing is
+# the intended future hardening once every crate exists on crates.io — ADR 0024.)
+
+name: publish
+
+on:
+  push:
+    tags:
+      - "v[0-9]+.[0-9]+.[0-9]+"
+  # Manual re-trigger from the GitHub Actions UI ("Run workflow" on the default
+  # branch). Runs the CURRENT workflow + idempotent publish loop — the safe way
+  # to resume after a rate-limit window, without re-running a stale tag build.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    # GitHub-only: even if a Gitea runner picks up .github/workflows/, this job is
+    # skipped there (Gitea sets github.server_url to its own instance URL).
+    if: ${{ github.server_url == 'https://github.com' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      # Publish order: a crate is published only after every crate it depends on.
+      # `publish = false` crates (themelio-compliance-matrix-test, examples/*,
+      # boilerplates/*) are intentionally absent.
+      - name: Set crate publish order
+        run: |
+          {
+            echo 'CRATES<<EOF'
+            printf '%s\n' \
+              themelio-foundation \
+              themelio-runtime \
+              themelio-storages \
+              themelio-apis \
+              themelio
+            echo EOF
+          } >> "$GITHUB_ENV"
+
+      # Guard 1 (security): no sensitive file may appear in any crate tarball.
+      - name: Guard — no sensitive file in any tarball
+        run: |
+          set -euo pipefail
+          for c in $CRATES; do
+            if cargo package --list -p "$c" --allow-dirty 2>/dev/null \
+                 | grep -iE 'CLAUDE\.md|\.claude|\.gitea'; then
+              echo "SENSITIVE FILE would be published in $c — aborting." >&2
+              exit 1
+            fi
+          done
+          echo "no sensitive file in any tarball"
+
+      # Guard 2 (versioning): crates.io must not already hold a HIGHER version.
+      # `max == ver` is fine — that's a crate we already published this release
+      # (the publish step is idempotent and skips it); only a strictly higher
+      # version on crates.io means our version is stale and can't be published.
+      - name: Guard — crates.io is not ahead
+        run: |
+          set -euo pipefail
+          ver="$(cargo metadata --no-deps --format-version 1 \
+                  | jq -r '.packages[] | select(.name=="themelio") | .version')"
+          echo "workspace version: $ver"
+          for c in $CRATES; do
+            max="$(curl -fsS "https://crates.io/api/v1/crates/${c}" 2>/dev/null \
+                    | jq -r '.crate.max_version // "0.0.0"' || echo "0.0.0")"
+            top="$(printf '%s\n%s\n' "$ver" "$max" | sort -V | tail -1)"
+            if [ "$top" = "$max" ] && [ "$max" != "$ver" ]; then
+              echo "$c: crates.io already has $max (> $ver) — bump to the next free version." >&2
+              exit 1
+            fi
+            echo "$c: ok (crates.io max = $max, publishing $ver)"
+          done
+
+      # Guard 3 (auth): the crates.io token must be present.
+      - name: Guard — crates.io token is set
+        run: |
+          set -euo pipefail
+          if [ -z "${CARGO_REGISTRY_TOKEN:-}" ]; then
+            echo "CARGO_REGISTRY_TOKEN is not set. Add it as a GitHub Actions" >&2
+            echo "secret: Settings -> Secrets and variables -> Actions -> New" >&2
+            echo "repository secret (a crates.io API token). See docs/release-process.md." >&2
+            exit 1
+          fi
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+
+      - name: Publish in dependency order (idempotent — skips already-published)
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          set -euo pipefail
+          ver="$(cargo metadata --no-deps --format-version 1 \
+                  | jq -r '.packages[] | select(.name=="themelio") | .version')"
+          for c in $CRATES; do
+            # Resumable: if this version is already on crates.io (e.g. a prior run
+            # got part-way before crates.io's new-crate rate limit), skip it so a
+            # re-run continues with the crates not yet published.
+            if curl -fsS "https://crates.io/api/v1/crates/${c}/${ver}" >/dev/null 2>&1; then
+              echo "$c $ver already on crates.io — skipping"
+              continue
+            fi
+            echo "::group::cargo publish -p $c"
+            # Modern cargo blocks until the crate is available in the index before
+            # returning, so dependents that publish next resolve it.
+            cargo publish -p "$c"
+            echo "::endgroup::"
+          done
+          echo "All crates at $ver are published."

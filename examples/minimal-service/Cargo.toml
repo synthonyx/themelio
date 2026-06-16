@@ -1,0 +1,19 @@
+[package]
+name = "minimal-service"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Example service: a minimal ledger RTM composed via RuntimeBuilder over the M3 runtime — reads the trusted clock, records a BLAKE3 audit chain, stores in the in-memory backend. The M3 'a minimal service composes RTMs and runs' demo."
+
+[dependencies]
+# The full hosted stack a minimal service needs, all through the facade.
+themelio = { workspace = true, features = ["audit", "clock", "runtime", "storage-memory"] }
+# tokio is the executor, at the service edge (the runtime crates are agnostic).
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true
