@@ -1,0 +1,21 @@
+[package]
+name = "themelio-audit"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio runtime-tier audit sinks: a BLAKE3 Hasher and a file-backed, chain-verifying AuditLogger over the themelio-foundation audit chain."
+
+[dependencies]
+themelio-foundation = { workspace = true }
+blake3 = "1"
+
+[dev-dependencies]
+# DORA Art. 19 incident test: the spine `Severity` threshold + `ReportingDeadline`.
+themelio-compliance = { workspace = true }
+
+[lints]
+workspace = true

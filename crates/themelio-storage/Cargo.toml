@@ -1,0 +1,20 @@
+[package]
+name = "themelio-storage"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio runtime-tier storage: the async, byte-keyed CRUDP Backend trait. Executor-agnostic (no async-runtime dependency); backends implement it, modules hold one."
+
+[dependencies]
+# For `OriginSnapshot` in `Tombstone` (the ErasableBackend attribution) and
+# `RetentionPolicy` (the RetentionBackend layer). The base `Backend` trait uses
+# no compliance types; these are for the erasure/retention layers (ADR 0009/0010).
+themelio-foundation = { workspace = true }
+themelio-compliance = { workspace = true }
+
+[lints]
+workspace = true

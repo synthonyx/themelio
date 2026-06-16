@@ -1,0 +1,31 @@
+[package]
+name = "themelio-primitives"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio spine: parameter-source macros and const types (param!, env_param!, ConstU8..ConstBool) and safe-math newtype helpers."
+
+[dependencies]
+themelio-foundation = { workspace = true }
+# Optional, default-off: serialises `Decimal` as an exact decimal string (never a
+# JSON number). The default (and the EOS/kernel `default-features = false`) build
+# stays no_std + dependency-free.
+# `alloc` gives the `Cow`/string Deserialize impls (the spine is no_std + alloc,
+# not std); `derive` is used by `Money`'s serde. Optional + default-off, so the
+# default (EOS) build stays no_std + dependency-free.
+serde = { version = "1", default-features = false, optional = true, features = ["alloc", "derive"] }
+
+[dev-dependencies]
+proptest = "1"
+# Proves the serde-as-string round-trip in tests (run with `--all-features`).
+serde_json = "1"
+
+[features]
+serde = ["dep:serde"]
+
+[lints]
+workspace = true

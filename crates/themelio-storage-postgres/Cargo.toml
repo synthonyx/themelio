@@ -1,0 +1,32 @@
+[package]
+name = "themelio-storage-postgres"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio PostgreSQL Backend (sqlx): durable CRUDP, soft-delete tombstones, hard purge, and age-based retention behind the executor-agnostic storage traits."
+
+[dependencies]
+themelio-storage = { workspace = true }
+themelio-foundation = { workspace = true }
+themelio-compliance = { workspace = true }
+# Minimal sqlx: tokio runtime + postgres driver, NO TLS feature (TLS pulls
+# `ring`, whose OpenSSL license is off the deny allow-list — TLS is the
+# consuming app's feature). Runtime query API only (no compile-time `query!`
+# macros), so the crate compiles with no database (ADR 0015).
+sqlx = { version = "0.8", default-features = false, features = ["runtime-tokio", "postgres"] }
+# AEAD encryption-at-rest (ADR 0016). XChaCha20Poly1305 (24-byte random nonce).
+# `getrandom` draws the nonce (the kit's concrete-RNG pattern). RustCrypto crates
+# are MIT/Apache — deny-clean, no ring.
+chacha20poly1305 = "0.10"
+getrandom = "0.2"
+
+[dev-dependencies]
+# Executor for the env-gated #[tokio::test] integration tests.
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+
+[lints]
+workspace = true

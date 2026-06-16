@@ -1,0 +1,18 @@
+[package]
+name = "compass-slice"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+publish = false
+description = "Example consumer: a thin GRC (Compass-style) vertical over the Themelio spine — evidence → control → divergence predicate. The M2 falsification test that the spine needs no product-shaped type."
+
+[dependencies]
+# Consume the facade exactly as a downstream GRC service would (M1 features
+# only — this slice is deliberately thin and predates the M3 runtime tier).
+themelio = { workspace = true, features = ["audit", "clock"] }
+
+[lints]
+workspace = true

@@ -1,0 +1,48 @@
+[package]
+name = "themelio"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio: EU-regulation-focused, compliance-by-construction infrastructure for Rust services. Facade re-exporting the curated public API under feature flags."
+
+[features]
+default = []
+# Spine is always available. Runtime-tier features are added with their crates:
+# storage-postgres, api-axum, sidecar.
+compliance = ["dep:themelio-compliance"]
+primitives = ["dep:themelio-primitives"]
+audit = ["dep:themelio-audit"]
+clock = ["dep:themelio-clock"]
+runtime = ["dep:themelio-runtime"]
+storage = ["dep:themelio-storage"]
+# The backends imply the storage traits they implement.
+storage-memory = ["dep:themelio-storage-memory", "storage"]
+storage-postgres = ["dep:themelio-storage-postgres", "storage"]
+password = ["dep:themelio-password"]
+mfa = ["dep:themelio-mfa"]
+auth = ["dep:themelio-auth"]
+tracing = ["dep:themelio-tracing"]
+api-axum = ["dep:themelio-api-axum"]
+
+[dependencies]
+themelio-foundation = { workspace = true }
+themelio-compliance = { workspace = true, optional = true }
+themelio-primitives = { workspace = true, optional = true }
+themelio-audit = { workspace = true, optional = true }
+themelio-clock = { workspace = true, optional = true }
+themelio-runtime = { workspace = true, optional = true }
+themelio-storage = { workspace = true, optional = true }
+themelio-storage-memory = { workspace = true, optional = true }
+themelio-password = { workspace = true, optional = true }
+themelio-mfa = { workspace = true, optional = true }
+themelio-auth = { workspace = true, optional = true }
+themelio-tracing = { workspace = true, optional = true }
+themelio-storage-postgres = { workspace = true, optional = true }
+themelio-api-axum = { workspace = true, optional = true }
+
+[lints]
+workspace = true

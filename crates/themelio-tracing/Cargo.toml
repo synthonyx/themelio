@@ -1,0 +1,26 @@
+[package]
+name = "themelio-tracing"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio runtime-tier W3C Trace Context: a TraceContext over the spine trace identifiers and a total traceparent parser/formatter. Executor-agnostic by default; an opt-in tokio feature adds a task-local carrier."
+
+[dependencies]
+themelio-foundation = { workspace = true }
+# Opt-in: a tokio task-local current-context carrier. Off by default so the
+# parse/format core stays executor-agnostic like the rest of the library tier.
+tokio = { version = "1", default-features = false, features = ["rt"], optional = true }
+
+[features]
+default = []
+tokio = ["dep:tokio"]
+
+[dev-dependencies]
+proptest = "1"
+
+[lints]
+workspace = true

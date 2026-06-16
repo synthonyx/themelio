@@ -1,0 +1,91 @@
+# Themelio workspace root.
+#
+# Tiers (see docs/architecture.md):
+#   SPINE   — no_std, sync, dep-free, forbid(unsafe): foundation, compliance, primitives
+#   RUNTIME — std, async, heavy deps: everything else (added via /new-crate)
+#
+# Only the spine crates + facade are scaffolded here. Runtime-tier crates are
+# added as their primitives land; see docs/release-process.md for publish order.
+
+[workspace]
+resolver = "2"
+members = [
+    "crates/themelio-foundation",
+    "crates/themelio-compliance",
+    "crates/themelio-primitives",
+    "crates/themelio",
+    # --- runtime tier ---
+    "crates/themelio-audit",
+    "crates/themelio-clock",
+    "crates/themelio-runtime",
+    "crates/themelio-storage",
+    "crates/themelio-storage-memory",
+    "crates/themelio-compliance-matrix-test",   # publish = false
+    "crates/themelio-password",
+    "crates/themelio-mfa",
+    "crates/themelio-auth",
+    "crates/themelio-tracing",
+    "crates/themelio-storage-postgres",
+    "crates/themelio-api-axum",
+    # --- runtime tier (planned; add via /new-crate) ---
+    # "crates/themelio-sidecar",
+    # --- examples (consumer slices; publish = false) ---
+    "examples/compass-slice",
+    "examples/minimal-service",
+    # --- boilerplate layer (ADR 0023): copyable starting points, publish = false;
+    #     the library never depends on these. First one lands with the first app. ---
+    "boilerplates/*",
+]
+
+[workspace.package]
+version = "0.6.0"
+edition = "2024"
+license = "Apache-2.0 OR MIT"
+repository = "https://git.synthonyx.com/synthonyx/themelio"
+authors = ["Synthonyx Technologies Ltd"]
+rust-version = "1.86"
+# Belt-and-suspenders (ADR 0024): the sensitive trio lives at the repo root and
+# is never inside a crate dir, so it is not bundled into any per-crate tarball
+# anyway — this explicit exclude is the declared guard, verified per crate with
+# `cargo package --list`. Inherited by publishable crates via `exclude.workspace`.
+exclude = ["/CLAUDE.md", "/.claude", "/.gitea"]
+
+[workspace.dependencies]
+themelio-foundation = { version = "0.6.0", path = "crates/themelio-foundation", default-features = false }
+themelio-compliance = { version = "0.6.0", path = "crates/themelio-compliance", default-features = false }
+themelio-primitives = { version = "0.6.0", path = "crates/themelio-primitives", default-features = false }
+themelio-audit = { version = "0.6.0", path = "crates/themelio-audit" }
+themelio-clock = { version = "0.6.0", path = "crates/themelio-clock" }
+themelio-runtime = { version = "0.6.0", path = "crates/themelio-runtime" }
+themelio-storage = { version = "0.6.0", path = "crates/themelio-storage" }
+themelio-storage-memory = { version = "0.6.0", path = "crates/themelio-storage-memory" }
+themelio-password = { version = "0.6.0", path = "crates/themelio-password" }
+themelio-mfa = { version = "0.6.0", path = "crates/themelio-mfa" }
+themelio-auth = { version = "0.6.0", path = "crates/themelio-auth" }
+themelio-tracing = { version = "0.6.0", path = "crates/themelio-tracing" }
+themelio-storage-postgres = { version = "0.6.0", path = "crates/themelio-storage-postgres" }
+themelio-api-axum = { version = "0.6.0", path = "crates/themelio-api-axum" }
+# The facade — consumed by example/consumer crates (version-pinned so it is not
+# a wildcard dependency under cargo-deny).
+themelio = { version = "0.6.0", path = "crates/themelio", default-features = false }
+
+# Boilerplate development (ADR 0023). A boilerplate's Cargo.toml shows the real
+# consumer line a developer copies (`themelio = "0.6"`); during development this
+# patch points that dependency at the local facade, so CI builds against current
+# code while the artifact a user copies stays the real registry line. Kept
+# commented until the first boilerplate lands (an unused patch warns on every
+# build); uncomment it then, mapping `themelio` — and any other published member
+# the boilerplate uses — to its local path, pinned to the then-current version.
+# [patch.crates-io]
+# themelio = { path = "crates/themelio" }
+
+# Workspace-wide lints. The safe-math rule is the headline: bare integer
+# arithmetic is rejected; callers must choose overflow behaviour explicitly.
+# Spine crates additionally set #![no_std], #![forbid(unsafe_code)], and
+# #![deny(missing_docs)] in their lib.rs.
+[workspace.lints.clippy]
+arithmetic_side_effects = "deny"
+pedantic = { level = "warn", priority = -1 }
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"

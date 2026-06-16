@@ -1,0 +1,18 @@
+[package]
+name = "themelio-auth"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio runtime-tier PSD2 SCA login flow: Auth composes the password (knowledge) and MFA (possession) factors, constant-time over unknown subjects, emitting attributable audit records."
+
+[dependencies]
+themelio-foundation = { workspace = true }
+themelio-password = { workspace = true }
+themelio-mfa = { workspace = true }
+
+[lints]
+workspace = true

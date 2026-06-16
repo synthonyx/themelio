@@ -1,0 +1,11 @@
+# Workspace clippy configuration.
+#
+# `doc-valid-idents` lists domain terms that appear in rustdoc prose and are
+# regulation/standard names, not code — without this, clippy::doc_markdown
+# (pedantic) demands backticks around them, which would wrongly render a
+# regulation name as a code span. The `..` entry keeps clippy's built-in
+# allowlist (GitHub, OAuth, OpenGL, …) in addition to these.
+#
+# Add only mixed-case acronyms the lint actually flags. All-caps or caps+digit
+# names (GDPR, NIS2, DORA, PSD2, ECSPR, RTS, UTC, NTP, BLAKE3) are not flagged.
+doc-valid-idents = ["MiFID", "eIDAS", "WebAuthn", "PostgreSQL", "XChaCha20Poly1305", ".."]

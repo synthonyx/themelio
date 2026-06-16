@@ -1,0 +1,17 @@
+[package]
+name = "themelio-password"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio runtime-tier password hashing: Argon2id (v19) over the spine Secret<T>, with typed errors and no panics."
+
+[dependencies]
+themelio-foundation = { workspace = true }
+argon2 = { version = "0.5", features = ["std"] }
+
+[lints]
+workspace = true

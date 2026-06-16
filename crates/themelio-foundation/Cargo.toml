@@ -1,0 +1,27 @@
+[package]
+name = "themelio-foundation"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio spine: the no_std, synchronous, dependency-free compliance vocabulary (identity, classification, secrets, trusted time, audit-chain logic, the Config seam)."
+
+[dependencies]
+# Optional, default-off. With it on, `Pii<T, C>` round-trips transparently; the
+# default (and EOS/kernel `default-features = false`) build stays no_std +
+# dependency-free. `Secret<T>` is deliberately never serde (ADR 0008).
+serde = { version = "1", default-features = false, optional = true }
+
+[features]
+serde = ["dep:serde"]
+
+[dev-dependencies]
+serde_json = "1"
+# Property-based round-trip tests (dev-only — the lib stays no_std + dep-free).
+proptest = "1"
+
+[lints]
+workspace = true

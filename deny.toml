@@ -1,0 +1,31 @@
+# cargo-deny configuration. Run: cargo +stable deny --all-features check
+# The library is dual Apache-2.0 / MIT; keep the dependency tree permissive.
+
+[advisories]
+version = 2
+yanked = "deny"
+
+[licenses]
+version = 2
+# Only permissive licenses compatible with Apache-2.0 OR MIT distribution.
+allow = [
+    "Apache-2.0",
+    "MIT",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# A copyleft dependency would compromise the permissive guarantee. If one ever
+# appears, it is a design error, not a deny.toml exception.
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

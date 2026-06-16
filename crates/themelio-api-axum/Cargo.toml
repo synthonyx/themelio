@@ -1,0 +1,34 @@
+[package]
+name = "themelio-api-axum"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio HTTP/JSON adapter: a typed dispatch router that exposes a Themelio Runtime over axum — no axum/hyper/tower types leak into any other crate's API."
+
+[dependencies]
+themelio-runtime = { workspace = true }
+themelio-foundation = { workspace = true }
+themelio-tracing = { workspace = true }
+# axum is the owned adapter idiom (ADR 0018). Minimal features: `json` for the
+# JSON response; NO TLS feature (TLS pulls `ring`/OpenSSL, off the deny
+# allow-list) and NO `tokio` feature (the consumer serves the Router).
+axum = { version = "0.8", default-features = false, features = ["json"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Fresh correlation id when an inbound traceparent is absent (the kit's
+# concrete-RNG pattern, like themelio-mfa).
+getrandom = "0.2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros"] }
+# `ServiceExt::oneshot` drives the Router in-process (no socket).
+tower = { version = "0.5", features = ["util"] }
+# A real audit sink for the test module's `Config::Audit`.
+themelio-audit = { workspace = true }
+
+[lints]
+workspace = true

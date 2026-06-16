@@ -1,0 +1,6 @@
+# Pins the workspace toolchain. MSRV is also declared as rust-version in
+# [workspace.package]. cargo-deny needs >= 1.88 and is invoked with +stable
+# in CI to bypass this pin per-invocation (see .gitea/workflows/ci.yml).
+[toolchain]
+channel = "1.86.0"
+components = ["rustfmt", "clippy"]

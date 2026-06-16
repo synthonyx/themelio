@@ -1,0 +1,9 @@
+/target
+**/target
+Cargo.lock.bak
+*.profraw
+.DS_Store
+# AI-assistant config is shared (committed): CLAUDE.md, AGENTS.md, .claude/.
+# Only per-user / ephemeral AI state stays local:
+.claude/settings.local.json
+.claude/plans/

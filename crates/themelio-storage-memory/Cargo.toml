@@ -1,0 +1,26 @@
+[package]
+name = "themelio-storage-memory"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio in-memory CRUDP Backend (a BTreeMap behind a mutex) — for tests and cache-tier modules. Executor-agnostic."
+
+[dependencies]
+themelio-storage = { workspace = true }
+# For `OriginSnapshot` (tombstones, ADR 0009), the `Clock` port + `RetentionPolicy`
+# (retention, ADR 0010).
+themelio-foundation = { workspace = true }
+themelio-compliance = { workspace = true }
+
+[dev-dependencies]
+# Executor for the async tests only; the crate itself stays executor-agnostic.
+tokio = { version = "1", features = ["rt", "macros"] }
+# Property-based CRUDP invariants (dev-only — not in the normal dep tree).
+proptest = "1"
+
+[lints]
+workspace = true

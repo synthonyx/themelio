@@ -1,0 +1,22 @@
+[package]
+name = "themelio-compliance"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio spine: EU regulatory taxonomy (DataSubjectId, classification, IncidentClass, Nis2Class, Severity, Erasable) that frameworks profile over."
+
+[dependencies]
+themelio-foundation = { workspace = true }
+# Optional, default-off — see ADR 0008. Forwards to foundation's feature.
+serde = { version = "1", default-features = false, optional = true }
+
+[features]
+# `serde/alloc` so `DataSubjectId`'s inner `String` can (de)serialize in no_std.
+serde = ["dep:serde", "serde/alloc", "themelio-foundation/serde"]
+
+[lints]
+workspace = true

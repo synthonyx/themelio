@@ -1,0 +1,23 @@
+[package]
+name = "themelio-mfa"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+exclude.workspace = true
+description = "Themelio runtime-tier multi-factor possession factor: the MfaMechanism trait and an email-code mechanism (OS-RNG code, salted hash, constant-time verify)."
+
+[dependencies]
+themelio-foundation = { workspace = true }
+themelio-audit = { workspace = true }
+subtle = "2"
+getrandom = "0.2"
+
+[dev-dependencies]
+# Property-based code-length invariance (dev-only — not in the normal tree).
+proptest = "1"
+
+[lints]
+workspace = true
